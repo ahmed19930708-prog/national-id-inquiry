@@ -115,6 +115,11 @@
       background-color: var(--royal-blue-dark);
     }
 
+    .btn-search:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+    }
+
     .hint {
       font-size: 0.84rem;
       color: var(--text-muted);
@@ -234,35 +239,37 @@
   </main>
 
   <footer>
-    نظام استعلام إداري — جاهز للربط مع GitHub Pages و Firebase
+    نظام استعلام إداري — متصل بـ GitHub Pages و Firebase Firestore
   </footer>
 
-  <script>
-    // بيانات تجريبية مؤقتة للاختبار فقط — استبدلها لاحقاً باستعلام حقيقي من Firebase
-    const demoRecords = {
-      "119901234567": {
-        name: "سالم محمود الفيتوري",
-        status: "مكتملة",
-        notes: "جاهزة للاستلام من الأرشيف"
-      },
-      "120019876543": {
-        name: "مريم علي الزروق",
-        status: "قيد المراجعة",
-        notes: "بانتظار اعتماد القسم المختص"
-      }
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDaErs8ZbRQTE7B-2WNo7rJd4c",
+      authDomain: "national-id-inquiry.firebaseapp.com",
+      projectId: "national-id-inquiry",
+      storageBucket: "national-id-inquiry.firebasestorage.app",
+      messagingSenderId: "36359027193",
+      appId: "1:36359027193:web:b95d278cfbf611c2f26528",
+      measurementId: "G-19H5JGXX1T"
     };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
 
     const nationalIdInput = document.getElementById("nationalId");
     const form = document.getElementById("inquiryForm");
     const errorBox = document.getElementById("errorBox");
     const resultBox = document.getElementById("resultBox");
+    const submitBtn = form.querySelector('button[type="submit"]');
 
     const resName = document.getElementById("resName");
     const resId = document.getElementById("resId");
     const resStatus = document.getElementById("resStatus");
     const resNotes = document.getElementById("resNotes");
 
-    // منع إدخال أي رموز أو أحرف غير الأرقام أثناء الكتابة
     nationalIdInput.addEventListener("input", () => {
       nationalIdInput.value = nationalIdInput.value.replace(/[^0-9]/g, "").slice(0, 12);
     });
@@ -282,7 +289,7 @@
       resultBox.style.display = "block";
     }
 
-    form.addEventListener("submit", (e) => {
+    form.addEventListener("submit", async (e) => {
       e.preventDefault();
       const value = nationalIdInput.value.trim();
 
@@ -291,14 +298,23 @@
         return;
       }
 
-      // استعلام تجريبي محلي (سيُستبدل بـ Firebase في الخطوة القادمة)
-      const found = demoRecords[value];
-      if (!found) {
-        showError("لم يتم العثور على سجل مطابق لهذا الرقم الوطني.");
-        return;
-      }
+      submitBtn.disabled = true;
+      submitBtn.textContent = "جاري البحث...";
+      errorBox.style.display = "none";
 
-      showResult(value, found);
+      try {
+        const snap = await getDoc(doc(db, "records", value));
+        if (!snap.exists()) {
+          showError("لم يتم العثور على سجل مطابق لهذا الرقم الوطني.");
+          return;
+        }
+        showResult(value, snap.data());
+      } catch (err) {
+        showError("تعذر الاتصال بقاعدة البيانات حالياً، حاول مرة أخرى.");
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "استعلام";
+      }
     });
   </script>
 </body>
