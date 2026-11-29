@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>منظومة الاستعلام بالرقم الوطني</title>
+  <style>
+    :root {
+      --royal-blue: #163a8a;
+      --royal-blue-dark: #0e265c;
+      --accent-yellow: #f4b400;
+      --accent-red: #c62828;
+      --bg-light: #f3f6fc;
+      --card-bg: #ffffff;
+      --text-main: #1b2432;
+      --text-muted: #5a6577;
+      --border-color: #d5dfef;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-light);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--royal-blue-dark), var(--royal-blue));
+      color: #fff;
+      padding: 20px 16px;
+      border-bottom: 4px solid var(--accent-yellow);
+      text-align: center;
+    }
+
+    header h1 {
+      font-size: 1.45rem;
+      margin-bottom: 6px;
+    }
+
+    header p {
+      font-size: 0.92rem;
+      color: #e6eeff;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 640px;
+      margin: 30px auto;
+      padding: 0 16px;
+      flex: 1;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 24px;
+      box-shadow: 0 8px 24px rgba(22, 58, 138, 0.08);
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    label {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: var(--royal-blue-dark);
+    }
+
+    .input-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    input[type="text"] {
+      flex: 1;
+      min-width: 220px;
+      padding: 12px 14px;
+      font-size: 1.05rem;
+      letter-spacing: 1.5px;
+      border: 2px solid var(--border-color);
+      border-radius: 8px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--royal-blue);
+    }
+
+    .btn-search {
+      background-color: var(--royal-blue);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 12px 22px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .btn-search:hover {
+      background-color: var(--royal-blue-dark);
+    }
+
+    .hint {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    .alert-error {
+      display: none;
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      background-color: #fdecea;
+      border-right: 4px solid var(--accent-red);
+      color: var(--accent-red);
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .result-box {
+      display: none;
+      margin-top: 20px;
+      padding: 18px;
+      border-radius: 10px;
+      background-color: #f8faff;
+      border: 1px solid var(--border-color);
+      border-right: 5px solid var(--accent-yellow);
+    }
+
+    .result-title {
+      font-weight: 700;
+      color: var(--royal-blue);
+      margin-bottom: 12px;
+      font-size: 1.05rem;
+    }
+
+    .result-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px dashed #dce5f2;
+      gap: 12px;
+    }
+
+    .result-item:last-child {
+      border-bottom: none;
+    }
+
+    .result-label {
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .result-val {
+      font-weight: 700;
+      color: var(--text-main);
+      text-align: left;
+    }
+
+    footer {
+      text-align: center;
+      padding: 14px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>بوابة الاستعلام بالرقم الوطني</h1>
+    <p>أدخل الرقم الوطني المكوّن من 12 رقماً للاطلاع على حالة المعاملة أو البيانات</p>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <form id="inquiryForm" novalidate>
+        <div class="form-group">
+          <label for="nationalId">الرقم الوطني (12 رقماً)</label>
+          <div class="input-row">
+            <input
+              type="text"
+              id="nationalId"
+              name="nationalId"
+              inputmode="numeric"
+              maxlength="12"
+              placeholder="مثال: 119901234567"
+              autocomplete="off"
+              required
+            />
+            <button type="submit" class="btn-search">استعلام</button>
+          </div>
+          <div class="hint">يُسمح بإدخال الأرقام فقط (12 خانة).</div>
+        </div>
+      </form>
+
+      <div id="errorBox" class="alert-error"></div>
+
+      <div id="resultBox" class="result-box">
+        <div class="result-title">نتيجة الاستعلام</div>
+        <div class="result-item">
+          <span class="result-label">الاسم الكامل:</span>
+          <span id="resName" class="result-val">-</span>
+        </div>
+        <div class="result-item">
+          <span class="result-label">الرقم الوطني:</span>
+          <span id="resId" class="result-val">-</span>
+        </div>
+        <div class="result-item">
+          <span class="result-label">الحالة:</span>
+          <span id="resStatus" class="result-val">-</span>
+        </div>
+        <div class="result-item">
+          <span class="result-label">ملاحظات:</span>
+          <span id="resNotes" class="result-val">-</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    نظام استعلام إداري — جاهز للربط مع GitHub Pages و Firebase
+  </footer>
+
+  <script>
+    // بيانات تجريبية مؤقتة للاختبار فقط — استبدلها لاحقاً باستعلام حقيقي من Firebase
+    const demoRecords = {
+      "119901234567": {
+        name: "سالم محمود الفيتوري",
+        status: "مكتملة",
+        notes: "جاهزة للاستلام من الأرشيف"
+      },
+      "120019876543": {
+        name: "مريم علي الزروق",
+        status: "قيد المراجعة",
+        notes: "بانتظار اعتماد القسم المختص"
+      }
+    };
+
+    const nationalIdInput = document.getElementById("nationalId");
+    const form = document.getElementById("inquiryForm");
+    const errorBox = document.getElementById("errorBox");
+    const resultBox = document.getElementById("resultBox");
+
+    const resName = document.getElementById("resName");
+    const resId = document.getElementById("resId");
+    const resStatus = document.getElementById("resStatus");
+    const resNotes = document.getElementById("resNotes");
+
+    // منع إدخال أي رموز أو أحرف غير الأرقام أثناء الكتابة
+    nationalIdInput.addEventListener("input", () => {
+      nationalIdInput.value = nationalIdInput.value.replace(/[^0-9]/g, "").slice(0, 12);
+    });
+
+    function showError(msg) {
+      resultBox.style.display = "none";
+      errorBox.textContent = msg;
+      errorBox.style.display = "block";
+    }
+
+    function showResult(idValue, record) {
+      errorBox.style.display = "none";
+      resName.textContent = record.name || "-";
+      resId.textContent = idValue;
+      resStatus.textContent = record.status || "-";
+      resNotes.textContent = record.notes || "لا توجد ملاحظات";
+      resultBox.style.display = "block";
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const value = nationalIdInput.value.trim();
+
+      if (!/^\d{12}$/.test(value)) {
+        showError("يرجى إدخال رقم وطني صحيح مكوّن من 12 رقماً بالضبط.");
+        return;
+      }
+
+      // استعلام تجريبي محلي (سيُستبدل بـ Firebase في الخطوة القادمة)
+      const found = demoRecords[value];
+      if (!found) {
+        showError("لم يتم العثور على سجل مطابق لهذا الرقم الوطني.");
+        return;
+      }
+
+      showResult(value, found);
+    });
+  </script>
+</body>
+</html>
